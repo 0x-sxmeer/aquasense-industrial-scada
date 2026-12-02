@@ -1,0 +1,37 @@
+# Agent & Tooling Caches
+.gravitas/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments & Secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Runtime Databases & Logs
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+
+# C++ Firmware Test Harness Build Artifacts
+04_ESP32_Firmware/test_harness/_build/
+*.exe
+*.obj
+*.pdb
+*.ilk
+
+# OS / Editor Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

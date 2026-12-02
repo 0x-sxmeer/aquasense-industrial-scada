@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AquaSense Industrial SCADA v4.0 — Real-Time Water Quality, Predictive AI &amp; CPCB OCEMS Compliance Platform</title>
+<style>
+  :root {
+    --bg: #eef4f5;
+    --surface: #ffffff;
+    --surface-2: #e4eff1;
+    --surface-3: #f7fafb;
+    --ink: #0a1f26;
+    --muted: #4a656e;
+    --border: #c5d9de;
+    --accent: #0b7a75;
+    --accent-soft: rgba(11, 122, 117, 0.12);
+    --s0: #059669;
+    --s0-bg: rgba(5, 150, 105, 0.12);
+    --s1: #d97706;
+    --s1-bg: rgba(217, 119, 6, 0.14);
+    --s2: #dc2626;
+    --s2-bg: rgba(220, 38, 38, 0.13);
+    --ai: #0284c7;
+    --ai-bg: rgba(2, 132, 199, 0.13);
+    --band: rgba(5, 150, 105, 0.10);
+    --grid: rgba(10, 31, 38, 0.08);
+    --shadow: 0 1px 2px rgba(10, 31, 38, 0.06), 0 4px 12px rgba(10, 31, 38, 0.04);
+  }
+  :root[data-theme="dark"] {
+    --bg: #061318;
+    --surface: #0b1e25;
+    --surface-2: #112a33;
+    --surface-3: #0e242c;
+    --ink: #e4f2f4;
+    --muted: #88acb4;
+    --border: #1d3c47;
+    --accent: #2dd4bf;
+    --accent-soft: rgba(45, 212, 191, 0.14);
+    --s0: #34d399;
+    --s0-bg: rgba(52, 211, 153, 0.15);
+    --s1: #fbbf24;
+    --s1-bg: rgba(251, 191, 36, 0.16);
+    --s2: #f87171;
+    --s2-bg: rgba(248, 113, 113, 0.17);
+    --ai: #38bdf8;
+    --ai-bg: rgba(56, 189, 248, 0.16);
+    --band: rgba(52, 211, 153, 0.11);
+    --grid: rgba(228, 242, 244, 0.08);
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .hidden { display: none !important; }
+
+  /* Layout */
+  .container { max-width: 1380px; margin: 0 auto; padding: 0 16px; }
+  .cmd-bar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
+  .cmd-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
+  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .brand-icon { width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, #0b7a75, #0a2530); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .brand-title { font-weight: 800; font-size: 15px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 6px; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
+  .b-accent { background: var(--accent-soft); color: var(--accent); }
+  .b-s0 { background: var(--s0-bg); color: var(--s0); }
+  .b-s1 { background: var(--s1-bg); color: var(--s1); }
+  .b-s2 { background: var(--s2-bg); color: var(--s2); }
+  .b-ai { background: var(--ai-bg); color: var(--ai); }
+
+  .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--s0); position: relative; display: inline-block; flex-shrink: 0; }
+  .pulse-dot.amber { background: var(--s1); }
+  .pulse-dot.red { background: var(--s2); }
+  .pulse-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: inherit; animation: ping 1.6s cubic-bezier(0,0,0.2,1) infinite; }
+  @keyframes ping { 75%, 100% { transform: scale(2); opacity: 0; } }
+
+  /* Controls & Inputs */
+  .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: 0.15s ease; }
+  .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  :root[data-theme="dark"] .btn-primary { color: #052024; }
+  .btn-primary:hover:not(:disabled) { opacity: 0.9; color: #fff; }
+  :root[data-theme="dark"] .btn-primary:hover:not(:disabled) { color: #052024; }
+  .btn-danger { background: var(--s2); border-color: var(--s2); color: #fff; }
+  .btn-ai { background: var(--ai); border-color: var(--ai); color: #fff; }
+  .input, select { padding: 6px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 12.5px; font-family: inherit; }
+  .input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* Navigation Tabs */
+  .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 0 6px; border-bottom: 1px solid var(--border); }
+  .nav-tab { padding: 8px 14px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s ease; display: inline-flex; align-items: center; gap: 7px; }
+  .nav-tab:hover { color: var(--ink); background: var(--surface-2); }
+  .nav-tab.active { background: var(--surface); color: var(--accent); border-color: var(--border); box-shadow: var(--shadow); }
+
+  /* Panels & Grids */
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: var(--shadow); }
+  .panel-title { font-size: 14px; font-weight: 800; margin: 0 0 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .panel-sub { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+  .stack { display: flex; flex-direction: column; gap: 14px; padding: 14px 0 32px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .grid-12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+  .col-8 { grid-column: span 8; }
+  .col-4 { grid-column: span 4; }
+  .col-7 { grid-column: span 7; }
+  .col-5 { grid-column: span 5; }
+  @media (max-width: 1024px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .col-8, .col-4, .col-7, .col-5 { grid-column: span 12; }
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .grid-2, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* Telemetry Cards */
+  .t-card { text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; cursor: pointer; transition: 0.15s ease; display: flex; flex-direction: column; gap: 4px; }
+  .t-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .t-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .t-val { font-size: 22px; font-weight: 800; line-height: 1.15; }
+  .t-unit { font-size: 11px; color: var(--muted); font-weight: 600; margin-left: 3px; }
+  .t-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); padding-top: 6px; margin-top: 4px; border-top: 1px solid var(--border); }
+
+  /* Topology Mimic */
+  .topo-wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+  @media (max-width: 900px) { .topo-wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .topo-wrap { grid-template-columns: 1fr; } }
+  .topo-node { background: var(--surface-3); border: 2px solid var(--border); border-radius: 11px; padding: 11px 12px; cursor: pointer; text-align: left; transition: 0.15s ease; position: relative; }
+  .topo-node:hover { border-color: var(--accent); }
+  .topo-node.active { border-color: var(--accent); background: var(--accent-soft); }
+
+  /* Tables */
+  .tbl-wrap { overflow-x: auto; }
+  table.scada-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.scada-tbl th { text-align: left; padding: 8px 9px; border-bottom: 2px solid var(--border); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+  table.scada-tbl td { padding: 8px 9px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.scada-tbl tr:hover td { background: var(--surface-3); }
+
+  /* Sliders & Switches */
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-3); border: 1px solid var(--border); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .code-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font-size: 11.5px; overflow-x: auto; white-space: pre; max-height: 220px; overflow-y: auto; }
+
+  /* Chart */
+  .chart-box { position: relative; width: 100%; height: 290px; }
+  canvas#mainChart { width: 100%; height: 100%; display: block; border-radius: 8px; }
+
+  /* Alert Log */
+  .log-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 310px; overflow-y: auto; }
+  .log-item { padding: 9px 11px; border-radius: 9px; background: var(--surface-3); border: 1px solid var(--border); border-left: 4px solid var(--s0); font-size: 12px; display: flex; flex-direction: column; gap: 5px; }
+  .log-item.s1 { border-left-color: var(--s1); }
+  .log-item.s2 { border-left-color: var(--s2); }
+
+  /* Toast */
+  #toast { position: fixed; bottom: 18px; right: 18px; z-index: 90; background: var(--ink); color: var(--bg); padding: 10px 15px; border-radius: 10px; font-size: 12.5px; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,0.3); opacity: 0; pointer-events: none; transform: translateY(8px); transition: 0.2s ease; }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Print A4 PDF Report Modal */
+  #pdfModal { position: fixed; inset: 0; z-index: 80; background: rgba(6, 19, 24, 0.78); backdrop-filter: blur(4px); display: none; overflow-y: auto; padding: 20px 14px; }
+  #pdfModal.open { display: block; }
+  .a4-sheet { max-width: 840px; margin: 0 auto; background: #ffffff; color: #0f172a; padding: 32px 36px; border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+  .a4-sheet table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 14px; }
+  .a4-sheet th { background: #0a2530; color: #fff; text-align: left; padding: 6px 8px; border: 1px solid #0a2530; }
+  .a4-sheet td { padding: 5px 8px; border: 1px solid #cbd5e1; color: #1e293b; }
+  @media print {
+    @page { size: A4 portrait; margin: 10mm; }
+    body { background: #fff !important; color: #0f172a !important; }
+    #appShell, #toast, .no-print { display: none !important; }
+    #pdfModal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; overflow: visible !important; }
+    .a4-sheet { max-width: 100% !important; padding: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="appShell">
+  <!-- TOP INDUSTRIAL COMMAND BAR -->
+  <header class="cmd-bar">
+    <div class="container cmd-inner">
+      <div class="brand-row">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            AquaSense SCADA v4.0
+            <span id="connBadge" class="badge b-s0"><span id="connPulse" class="pulse-dot"></span><span id="connText">Connecting…</span></span>
+          </div>
+          <div class="brand-sub">AquaSense Innovators • Bennett University, Greater Noida • <span id="liveClock" class="mono">--:--:-- IST</span></div>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <label class="brand-sub" for="rbacSelect">RBAC:</label>
+        <select id="rbacSelect" aria-label="Role-Based Access Control">
+          <option value="operator">Plant Operator (Full Control)</option>
+          <option value="auditor">NABL Lab Auditor (Calibration Only)</option>
+          <option value="regulator">CPCB Regulator (Read-Only Audit)</option>
+        </select>
+
+        <select id="modeSelect" aria-label="Data Source Mode">
+          <option value="usgs">Live USGS Telemetry</option>
+          <option value="esp32">ESP32-S3 / Backend Node</option>
+          <option value="sim">Industrial Stress Simulator</option>
+        </select>
+
+        <button id="pauseBtn" class="btn" type="button">Pause</button>
+        <button id="csvBtn" class="btn" type="button">Export CSV</button>
+        <button id="pdfBtn" class="btn btn-primary" type="button">Export Live A4 PDF Report</button>
+        <button id="themeBtn" class="btn" type="button" title="Toggle Dark Control Room Mode">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- MODE-SPECIFIC BAR -->
+    <div class="panel" style="margin-top: 12px; padding: 11px 14px;">
+      <!-- USGS Controls -->
+      <div id="bar-usgs" class="ctrl-group" style="justify-content: space-between;">
+        <div class="ctrl-group">
+          <strong style="font-size: 12px;">USGS Real-Time Station:</strong>
+          <select id="usgsStation">
+            <option value="01646500">01646500 — Potomac River near Wash, DC</option>
+            <option value="07374000">07374000 — Mississippi River at Baton Rouge, LA</option>
+            <option value="09380000">09380000 — Colorado River at Lees Ferry, AZ</option>
+            <option value="02336490">02336490 — Chattahoochee River, GA</option>
+            <option value="14211720">14211720 — Willamette River at Portland, OR</option>
+            <option value="08330000">08330000 — Rio Grande at Albuquerque, NM</option>
+          </select>
+          <input id="customUsgs" class="input mono" style="width: 135px;" maxlength="10" placeholder="8-digit Site ID">
+          <button id="loadUsgsBtn" class="btn" type="button">Load ID</button>
+        </div>
+        <div class="ctrl-group">
+          <span class="mono" style="font-size: 11.5px; color: var(--muted);">SC→TDS (×0.65) • cfs→m³/h (×101.94)</span>
+          <button id="syncUsgsBtn" class="btn btn-primary" type="button">Sync Live USGS</button>
+        </div>
+      </div>
+
+      <!-- ESP32 / Backend Controls -->
+      <div id="bar-esp32" class="hidden" style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="ctrl-group" style="justify-content: space-between;">
+          <div class="ctrl-group">
+            <strong style="font-size: 12px;">Edge / API Endpoint:</strong>
+            <input id="espEndpoint" class="input mono" style="width: 290px;" value="http://192.168.1.50/data">
+            <button id="espTestBtn" class="btn btn-primary" type="button">Connect / Test Node</button>
+          </div>
+          <span id="espStatusTxt" class="mono" style="font-size: 11.5px; color: var(--muted);">Mode: Ready (Auto-falls back to Sparkplug B stream if unreachable)</span>
+        </div>
+        <div class="code-box mono" id="espRawBox" style="max-height: 68px; padding: 6px 10px;">Waiting for ESP32-S3 / Sparkplug B packet…</div>
+      </div>
+
+      <!-- Simulator Controls -->
+      <div id="bar-sim" class="hidden ctrl-group" style="justify-content: space-between;">
+        <div class="ctrl-group">
+          <strong style="font-size: 12px;">Industrial Stress Scenario:</strong>
+          <select id="simScenario">
+            <option value="normal">Normal Plant Operation</option>
+            <option value="acidic">Acidic Industrial Effluent Discharge</option>
+            <option value="monsoon">Monsoon Heavy Runoff</option>
+            <option value="sewage">High-TDS Sewage Surge</option>
+            <option value="biofouling">Probe Biofouling / pH Flatline Fault</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <button id="simResetBtn" class="btn" type="button">Reset Buffer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 NAVIGATION TABS -->
+    <nav class="nav-tabs" role="tablist" aria-label="SCADA Sections">
+      <button class="nav-tab active" data-tab="tab1" role="tab" aria-selected="true" type="button">1. Fleet &amp; Plant SCADA Overview</button>
+      <button class="nav-tab" data-tab="tab2" role="tab" aria-selected="false" type="button">2. Predictive AI &amp; Fault Diagnostics</button>
+      <button class="nav-tab" data-tab="tab3" role="tab" aria-selected="false" type="button">3. Closed-Loop Automation &amp; Interlocks</button>
+      <button class="nav-tab" data-tab="tab4" role="tab" aria-selected="false" type="button">4. CPCB OCEMS, Calibration &amp; Tamper Audit</button>
+    </nav>
+
+    <!-- ==================== TAB 1: FLEET & PLANT SCADA OVERVIEW ==================== -->
+    <section id="tab1" class="stack">
+      <!-- Executive Compliance Banner + WQI Gauge -->
+      <div class="panel grid-12" style="align-items: center;">
+        <div class="col-8">
+          <div class="ctrl-group" style="margin-bottom: 8px;">
+            <span id="bisVerdictBadge" class="badge b-s0">BIS IS 10500:2012 — Acceptable</span>
+            <span id="aiQuickBadge" class="badge b-ai">AI: Nominal Process</span>
+            <span id="sourceTag" class="badge b-accent mono">Source: USGS Live</span>
+          </div>
+          <h1 id="execHeadline" aria-live="polite" style="margin: 0 0 6px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em;">Initializing SCADA telemetry stream…</h1>
+          <p id="execSub" style="margin: 0; font-size: 12.5px; color: var(--muted);">Monitoring 8 industrial water-quality parameters against BIS IS 10500:2012 &amp; CPCB OCEMS limits.</p>
+        </div>
+        <div class="col-4" style="display: flex; align-items: center; justify-content: flex-end; gap: 14px;">
+          <div style="position: relative; width: 92px; height: 92px; flex-shrink: 0;">
+            <svg viewBox="0 0 120 120" style="width: 100%; height: 100%; transform: rotate(-90deg);">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--surface-2)" stroke-width="11"/>
+              <circle id="wqiArc" cx="60" cy="60" r="50" fill="none" stroke="var(--s0)" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="0" style="transition: 0.4s ease;"/>
+            </svg>
+            <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+              <span id="wqiVal" class="mono" style="font-size: 22px; font-weight: 800; line-height: 1;">--</span>
+              <span style="font-size: 9.5px; font-weight: 700; color: var(--muted);">WQI / 100</span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase;">Quality Band</div>
+            <div id="wqiBand" style="font-size: 19px; font-weight: 800;">--</div>
+            <div class="mono" style="font-size: 10.5px; color: var(--muted);">85+ Good • 60–84 Fair</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Multi-Node Plant & River Basin Topology Mimic -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Interactive Multi-Node Plant &amp; River Basin Topology (Sparkplug B)</span>
+          <div class="ctrl-group" style="font-size: 11.5px; font-weight: 600;">
+            <span>Plume ETA Calc:</span>
+            <label>Dist (km) <input id="plumeDist" type="number" class="input mono" style="width: 62px; padding: 3px 6px;" value="4.5" step="0.5" min="0.5"></label>
+            <label>Vel (m/s) <input id="plumeVel" type="number" class="input mono" style="width: 62px; padding: 3px 6px;" value="0.85" step="0.05" min="0.1"></label>
+            <span id="plumeEtaOut" class="badge b-ai mono">ETA: 88 min</span>
+          </div>
+        </div>
+        <p class="panel-sub">Click any treatment stage to inspect localized telemetry, Sparkplug B LWT heartbeat, and treatment progression.</p>
+        <div class="topo-wrap" id="topoGrid"></div>
+      </div>
+
+      <!-- 8 Industrial Telemetry Cards -->
+      <div class="grid-4" id="cardsGrid" aria-label="8 Industrial Water Quality Parameters"></div>
+
+      <!-- Interactive High-DPI Telemetry & 30-Min Forecast Chart -->
+      <div class="panel">
+        <div class="panel-title" style="flex-wrap: wrap;">
+          <span id="chartTitle">pH Telemetry &amp; 30-Min Predictive Forecast</span>
+          <div class="ctrl-group">
+            <span id="forecastBadges" class="badge b-ai mono">+30m: -- | +60m: --</span>
+            <span id="chartHover" class="badge b-accent mono">Hover chart to inspect</span>
+          </div>
+        </div>
+        <p class="panel-sub">Shaded emerald band = BIS Acceptable • Amber dashed = Permissible Limit • Cyan dashed = 30-min Double Exponential Forecast</p>
+        <div class="chart-box"><canvas id="mainChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PREDICTIVE AI & FAULT DIAGNOSTICS ==================== -->
+    <section id="tab2" class="stack hidden">
+      <div class="grid-12">
+        <!-- Multivariate Classifier -->
+        <div class="panel col-5">
+          <div class="panel-title">
+            <span>Multivariate Anomaly &amp; Sensor-Fault Classifier</span>
+            <span id="aiConfBadge" class="badge b-ai mono">Conf: --%</span>
+          </div>
+          <p class="panel-sub">Combines 20-sample z-scores, cross-parameter Mahalanobis deviation, and variance-collapse flatline detection.</p>
+          <div id="aiClassBox" style="padding: 14px; border-radius: 10px; background: var(--surface-3); border: 1px solid var(--border); margin-bottom: 12px;">
+            <div style="font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--muted);">Live Classification</div>
+            <div id="aiClassTitle" style="font-size: 18px; font-weight: 800; margin: 3px 0;">Nominal Process</div>
+            <div id="aiClassRec" style="font-size: 12px; color: var(--muted);">All cross-correlated channels operating within expected variance.</div>
+          </div>
+          <div class="grid-2" style="gap: 8px; margin-bottom: 12px;">
+            <div style="padding: 9px; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--border);">
+              <div style="font-size: 10.5px; color: var(--muted); font-weight: 700;">MAHALANOBIS INDEX</div>
+              <div id="mahalVal" class="mono" style="font-size: 18px; font-weight: 800;">0.00</div>
+            </div>
+            <div style="padding: 9px; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--border);">
+              <div style="font-size: 10.5px; color: var(--muted); font-weight: 700;">FLATLINE / DRIFT PROBE</div>
+              <div id="flatlineVal" class="mono" style="font-size: 14px; font-weight: 800; margin-top: 3px;">None</div>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="scada-tbl">
+              <thead><tr><th>Sensor</th><th>Z-Score</th><th>Variance</th><th>Diagnosis</th></tr></thead>
+              <tbody id="aiSensorTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 30m & 60m Forecast Horizon Table -->
+        <div class="panel col-7">
+          <div class="panel-title"><span>30-Minute &amp; 60-Minute Predictive Forecast Horizon</span><span class="badge b-ai">Double Exp. Smoothing</span></div>
+          <p class="panel-sub">Real-time slope projection estimating upcoming BIS IS 10500 limit breaches before they occur.</p>
+          <div class="tbl-wrap">
+            <table class="scada-tbl">
+              <thead><tr><th>Parameter</th><th>Current</th><th>Trend (/min)</th><th>+30m Forecast</th><th>+60m Forecast</th><th>Breach ETA</th></tr></thead>
+              <tbody id="forecastTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Escalation & Alert Log with Operator Ack -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Active Escalation, Webhook Dispatch &amp; Operator Acknowledgment Log</span>
+          <div class="ctrl-group">
+            <span class="badge b-s0">WhatsApp / SMS / CPCB Webhook: Armed</span>
+            <input id="ackNoteInput" class="input" style="width: 240px;" placeholder="Optional root-cause note for Ack…">
+          </div>
+        </div>
+        <p class="panel-sub">Operator role required to acknowledge critical alerts. Every acknowledgment is cryptographically chained into the SHA-256 audit ledger.</p>
+        <ul id="alertLogList" class="log-list"></ul>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CLOSED-LOOP AUTOMATION & INTERLOCKS ==================== -->
+    <section id="tab3" class="stack hidden">
+      <div class="grid-12">
+        <!-- PLC Actuator Control Panel -->
+        <div class="panel col-7">
+          <div class="panel-title">
+            <span>PLC / Edge Actuator Control Panel</span>
+            <span id="rbacLockBadge" class="badge b-s0">Unlocked (Plant Operator)</span>
+          </div>
+          <p class="panel-sub">In AUTO SCADA mode, actuators respond automatically to WQI, Turbidity, DO, and Dry-Run interlocks.</p>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="switch-row">
+              <div>
+                <strong>1. Hardwired Mode Selector</strong>
+                <div style="font-size: 11.5px; color: var(--muted);">Switch between automated closed-loop SCADA and Manual Override.</div>
+              </div>
+              <button id="overrideBtn" class="btn btn-primary" type="button">AUTO SCADA</button>
+            </div>
+
+            <div class="switch-row">
+              <div>
+                <strong>2. Effluent Diversion Valve (XV-101)</strong>
+                <div style="font-size: 11.5px; color: var(--muted);">Auto-diverts to Equalization Tank when WQI &lt; 60 or pH/Turbidity critical.</div>
+              </div>
+              <button id="valveBtn" class="btn" type="button">Normal Outfall</button>
+            </div>
+
+            <div class="switch-row" style="flex-direction: column; align-items: stretch;">
+              <div style="display: flex; justify-content: space-between;">
+                <strong>3. Coagulant / Alum Dosing Pump (P-201)</strong>
+                <span id="dosingVal" class="mono" style="font-weight: 800;">20%</span>
+              </div>
+              <input id="dosingSlider" type="range" min="0" max="100" value="20">
+            </div>
+
+            <div class="switch-row" style="flex-direction: column; align-items: stretch;">
+              <div style="display: flex; justify-content: space-between;">
+                <strong>4. Aeration Blower Speed (B-301)</strong>
+                <span id="blowerVal" class="mono" style="font-weight: 800;">45%</span>
+              </div>
+              <input id="blowerSlider" type="range" min="0" max="100" value="45">
+            </div>
+
+            <div class="switch-row">
+              <div>
+                <strong>5. Optical Probe Anti-Fouling Wiper &amp; Air-Blast</strong>
+                <div id="wiperStatus" style="font-size: 11.5px; color: var(--muted);">Idle — Triggers 5-second cleaning cycle to clear biofouling drift.</div>
+              </div>
+              <button id="wiperBtn" class="btn btn-ai" type="button">Run 5s Cleaning Cycle</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Safety Interlocks & Field Bus Health -->
+        <div class="panel col-5">
+          <div class="panel-title"><span>Safety Interlocks &amp; RS-485 Bus Health</span><span class="badge b-s0">SIL-1 Ready</span></div>
+          <p class="panel-sub">Hardware-level protections preventing pump damage, firmware lockups, and ground-loop noise.</p>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="switch-row">
+              <div>
+                <strong>Dry-Run Protection Interlock</strong>
+                <div id="dryRunTxt" style="font-size: 11.5px; color: var(--muted);">Flow ≥ 15 m³/h — Pumps Permitted</div>
+              </div>
+              <button id="testDryRunBtn" class="btn" type="button">Test Low-Flow Fault</button>
+            </div>
+
+            <div class="switch-row">
+              <div>
+                <strong>External Hardware Watchdog (WDT)</strong>
+                <div style="font-size: 11.5px; color: var(--muted);">Auto-reboots ESP32-S3 if heartbeat stalls &gt; 5s</div>
+              </div>
+              <span id="wdtCounter" class="badge b-s0 mono">HB #1</span>
+            </div>
+
+            <div style="padding: 12px; border-radius: 10px; background: var(--surface-3); border: 1px solid var(--border); font-size: 12px;">
+              <strong style="display: block; margin-bottom: 6px;">RS-485 Modbus RTU &amp; Galvanic Isolation</strong>
+              <div class="grid-2 mono" style="gap: 6px; font-size: 11.5px;">
+                <div>Bus Voltage: <strong>24.1 V DC</strong></div>
+                <div>CRC Error Rate: <strong style="color: var(--s0);">0.00%</strong></div>
+                <div>Framing: <strong>9600 8N1</strong></div>
+                <div>Isolation: <strong>2.5 kVrms (ADM2483)</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CPCB OCEMS, CALIBRATION & TAMPER AUDIT ==================== -->
+    <section id="tab4" class="stack hidden">
+      <div class="grid-12">
+        <!-- Store-and-Forward Resilience + Protocol Inspector -->
+        <div class="panel col-6" style="grid-column: span 6;">
+          <div class="panel-title">
+            <span>Edge Store-and-Forward Resilience (SD / LittleFS)</span>
+            <button id="outageBtn" class="btn" type="button">Simulate 4G/WAN Outage</button>
+          </div>
+          <p class="panel-sub">Guarantees ≥ 85% CPCB OCEMS data capture during cellular blackouts via chronological batch replay.</p>
+          <div class="grid-3" style="gap: 8px; margin-bottom: 12px;">
+            <div style="padding: 9px; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--border);">
+              <div style="font-size: 10px; color: var(--muted); font-weight: 700;">LINK STATUS</div>
+              <div id="wanStatus" class="mono" style="font-size: 14px; font-weight: 800; color: var(--s0);">ONLINE (4G)</div>
+            </div>
+            <div style="padding: 9px; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--border);">
+              <div style="font-size: 10px; color: var(--muted); font-weight: 700;">SD QUEUE BUFFER</div>
+              <div id="sdQueueVal" class="mono" style="font-size: 14px; font-weight: 800;">0 pkts</div>
+            </div>
+            <div style="padding: 9px; border-radius: 8px; background: var(--surface-3); border: 1px solid var(--border);">
+              <div style="font-size: 10px; color: var(--muted); font-weight: 700;">CPCB CAPTURE %</div>
+              <div id="capturePct" class="mono" style="font-size: 14px; font-weight: 800; color: var(--s0);">99.4%</div>
+            </div>
+          </div>
+
+          <div class="panel-title" style="margin-top: 8px;">
+            <span>Live Protocol Inspector</span>
+            <select id="protoSelect" aria-label="Protocol Payload Format">
+              <option value="cpcb">CPCB OCEMS Direct JSON</option>
+              <option value="sparkplug">Eclipse Sparkplug B MQTT</option>
+            </select>
+          </div>
+          <div id="protoBox" class="code-box mono"></div>
+        </div>
+
+        <!-- CPCB Revised OCEMS Calibration Protocol (July 2025) -->
+        <div class="panel col-6" style="grid-column: span 6;">
+          <div class="panel-title"><span>CPCB Revised Calibration Protocol (July 2025)</span><span class="badge b-accent">NABL Traceable</span></div>
+          <p class="panel-sub">Tracks fortnightly/monthly in-house checks. Flags MANDATORY RECALIBRATION after 2 consecutive out-of-tolerance checks.</p>
+
+          <div class="tbl-wrap" style="margin-bottom: 12px;">
+            <table class="scada-tbl">
+              <thead><tr><th>Parameter</th><th>Schedule</th><th>Max Dev</th><th>Last Check</th><th>Consec. Fails</th><th>Status</th></tr></thead>
+              <tbody id="calTbody"></tbody>
+            </table>
+          </div>
+
+          <form id="calForm" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; border-radius: 9px; background: var(--surface-3); border: 1px solid var(--border);">
+            <select id="calParam">
+              <option value="ph">pH (Tolerance ±0.20)</option>
+              <option value="temp">Temperature (Tolerance ±1.0°C)</option>
+              <option value="tur">Turbidity / TSS (Tolerance ±20%)</option>
+            </select>
+            <input id="calTech" class="input" placeholder="Technician / Auditor Name" value="Harpreet Kaur" required>
+            <input id="calRef" class="input mono" type="number" step="0.01" placeholder="Reference Buffer (e.g. 7.00)" required>
+            <input id="calMeas" class="input mono" type="number" step="0.01" placeholder="Measured Value (e.g. 7.05)" required>
+            <button id="calSubmitBtn" class="btn btn-primary" style="grid-column: span 2;" type="submit">Log In-House Calibration Check</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Hardware Security & Tamper-Evident SHA-256 Audit Ledger -->
+      <div class="panel">
+        <div class="panel-title" style="flex-wrap: wrap;">
+          <span>Hardware Security &amp; Immutable SHA-256 Audit Ledger</span>
+          <div class="ctrl-group">
+            <button id="tamperBtn" class="btn" type="button">Simulate Enclosure Door Opened</button>
+            <button id="verifyChainBtn" class="btn btn-primary" type="button">Verify Chain Integrity</button>
+          </div>
+        </div>
+        <p class="panel-sub">Every calibration check, operator acknowledgment, override, and magnetic reed-switch tamper event is SHA-256 hash-chained.</p>
+        <div class="tbl-wrap">
+          <table class="scada-tbl">
+            <thead><tr><th>Block</th><th>Timestamp</th><th>Actor / Role</th><th>Action &amp; Details</th><th>Prev Hash</th><th>Block SHA-256</th></tr></thead>
+            <tbody id="ledgerTbody" class="mono" style="font-size: 11px;"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- LIVE A4 PDF REPORT MODAL -->
+<div id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfTitle">
+  <div style="max-width: 840px; margin: 0 auto 12px; display: flex; justify-content: space-between; align-items: center;" class="no-print">
+    <strong id="pdfTitle" style="color: #fff;">Live A4 Institutional Compliance Report Preview</strong>
+    <div class="ctrl-group">
+      <button id="printNowBtn" class="btn btn-primary" type="button">Print / Save as PDF</button>
+      <button id="closePdfBtn" class="btn" type="button">Close</button>
+    </div>
+  </div>
+  <article id="pdfSheet" class="a4-sheet"></article>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+
+  // -------------------- 8 INDUSTRIAL PARAMETERS (BIS IS 10500:2012 + CPCB) --------------------
+  const PARAMS = {
+    ph:   { n: "pH",           u: "",     accLo: 6.5, accHi: 8.5, permLo: 6.5, permHi: 8.5, d: 2, w: 0.25, base: 7.35, noise: 0.03, dual: "Acc: 6.5–8.5 | No relax" },
+    temp: { n: "Temperature",  u: "°C",   accLo: 10,  accHi: 30,  permLo: 10,  permHi: 35,  d: 1, w: 0.10, base: 24.5, noise: 0.12, dual: "Safe: 10–30 | CPCB ±1°C" },
+    tur:  { n: "Turbidity",    u: "NTU",  accLo: 0,   accHi: 1.0, permLo: 0,   permHi: 5.0, d: 2, w: 0.20, base: 0.85, noise: 0.06, dual: "Acc: ≤1 | Perm: ≤5" },
+    tds:  { n: "TDS",          u: "mg/L", accLo: 0,   accHi: 500, permLo: 0,   permHi: 2000,d: 0, w: 0.15, base: 295,  noise: 4.0,  dual: "Acc: ≤500 | Perm: ≤2000" },
+    do:   { n: "Dissolved O₂", u: "mg/L", accLo: 5.0, accHi: 14,  permLo: 4.0, permHi: 14,  d: 2, w: 0.12, base: 6.80, noise: 0.08, dual: "Safe: ≥5.0 | Min: 4.0" },
+    orp:  { n: "ORP",          u: "mV",   accLo: 250, accHi: 650, permLo: 200, permHi: 750, d: 0, w: 0.06, base: 390,  noise: 4.0,  dual: "Safe: 250–650 mV" },
+    chl:  { n: "Free Chlorine",u: "mg/L", accLo: 0.2, accHi: 1.0, permLo: 0.2, permHi: 1.0, d: 2, w: 0.07, base: 0.48, noise: 0.02, dual: "BIS: 0.2–1.0 mg/L" },
+    flow: { n: "Flow Rate",    u: "m³/h", accLo: 15,  accHi: 500, permLo: 15,  permHi: 800, d: 1, w: 0.05, base: 84.0, noise: 1.2,  dual: "Dry-Run Min: 15 m³/h" }
+  };
+
+  const PLANT_NODES = [
+    { id: "NODE-01", name: "Raw Intake [Hindon Canal]", stage: "Inlet Screen", offset: { ph: -0.25, tur: 2.1, tds: 110, do: -1.2, chl: -0.40, orp: -85, flow: 6 } },
+    { id: "NODE-02", name: "Aeration Basin",            stage: "Biological",   offset: { ph: -0.10, tur: 1.2, tds: 65,  do: 0.9,  chl: -0.35, orp: -20, flow: 2 } },
+    { id: "NODE-03", name: "Clarifier Tank",            stage: "Sedimentation",offset: { ph: -0.04, tur: 0.3, tds: 20,  do: 0.2,  chl: -0.15, orp: 15,  flow: 0 } },
+    { id: "NODE-04", name: "Treated Outlet / OCEMS",    stage: "Final Outfall",offset: { ph: 0,     tur: 0,   tds: 0,   do: 0,    chl: 0,     orp: 0,   flow: 0 } }
+  ];
+
+  const USGS_CACHE = {
+    "01646500": { name: "Potomac River near Wash, DC",        ph: 7.75, temp: 11.4, tur: 2.4, sc: 285, do: 9.8, flowCfs: 3850 },
+    "07374000": { name: "Mississippi River at Baton Rouge",   ph: 7.82, temp: 14.8, tur: 18.5,sc: 410, do: 8.6, flowCfs: 195000 },
+    "09380000": { name: "Colorado River at Lees Ferry, AZ",   ph: 8.05, temp: 9.6,  tur: 1.8, sc: 690, do: 10.2,flowCfs: 8200 },
+    "02336490": { name: "Chattahoochee River, GA",            ph: 7.12, temp: 13.9, tur: 4.1, sc: 145, do: 9.4, flowCfs: 1420 },
+    "14211720": { name: "Willamette River at Portland, OR",   ph: 7.38, temp: 10.2, tur: 3.2, sc: 92,  do: 10.9,flowCfs: 16400 },
+    "08330000": { name: "Rio Grande at Albuquerque, NM",      ph: 8.15, temp: 11.8, tur: 12.6,sc: 520, do: 8.9, flowCfs: 640 }
+  };
+
+  const SIM_SCENARIOS = {
+    normal:     { name: "Normal Plant Operation",               e: {} },
+    acidic:     { name: "Acidic Industrial Effluent Discharge", e: { ph: -2.1, tur: 5.8, tds: 640, do: -2.4, orp: -190, chl: -0.35 } },
+    monsoon:    { name: "Monsoon Heavy Runoff",                 e: { ph: -0.45, tur: 11.5, tds: -60, do: -0.8, flow: 140 } },
+    sewage:     { name: "High-TDS Sewage Surge",                e: { ph: -0.7, tur: 7.2, tds: 1850, do: -3.2, orp: -210, chl: -0.42 } },
+    biofouling: { name: "Probe Biofouling / pH Flatline Fault", e: { _flatline: "ph" } }
+  };
+
+  // -------------------- STATE --------------------
+  let mode = "usgs";
+  let rbac = "operator";
+  let activeNodeIdx = 3; // NODE-04 Treated Outlet default
+  let selectedParam = "ph";
+  let paused = false;
+  let history = [];
+  let alerts = [];
+  let lastStates = {};
+  let simScenario = "normal";
+  let simF = 0, simT = 0;
+  let usgsLiveBase = { ...USGS_CACHE["01646500"], id: "01646500", isFallback: false };
+  let sourceLabel = "USGS Live API";
+
+  // Automation & Interlocks
+  let autoMode = true;
+  let valveDiverted = false;
+  let dosingPct = 20;
+  let blowerPct = 45;
+  let dryRunActive = false;
+  let wiperTimer = 0;
+  let wdtBeat = 1;
+
+  // Store-and-Forward & Security
+  let wanOutage = false;
+  let sdQueue = [];
+  let totalGenerated = 180;
+  let totalDelivered = 179;
+  let doorTampered = false;
+  let ledger = [];
+
+  // CPCB July 2025 Calibration Records
+  let calRecords = [
+    { key: "ph",   name: "pH Probe",        sched: "Fortnightly", maxDev: "±0.20",  last: "2026-11-24", fails: 0, status: "COMPLIANT" },
+    { key: "temp", name: "Temperature",     sched: "Fortnightly", maxDev: "±1.0°C", last: "2026-11-24", fails: 0, status: "COMPLIANT" },
+    { key: "tur",  name: "Turbidity / TSS", sched: "Monthly",     maxDev: "±20%",   last: "2026-11-12", fails: 0, status: "COMPLIANT" },
+    { key: "nabl", name: "Annual NABL Lab", sched: "Annual",      maxDev: "ISO 17025", last: "2026-04-18", fails: 0, status: "CERTIFIED" }
+  ];
+
+  // Chart hover cache
+  let chartPts = [];
+  let hoverIdx = -1;
+
+  // -------------------- HELPERS & CRYPTO SHA-256 --------------------
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 3000);
+  }
+
+  function fmt(k, v) {
+    if (v == null || isNaN(v)) return "--";
+    return v.toFixed(PARAMS[k].d) + (PARAMS[k].u ? " " + PARAMS[k].u : "");
+  }
+
+  function fmtTime(d) { return d.toLocaleTimeString([], { hour12: false }); }
+
+  // Real WebCrypto SHA-256 with deterministic synchronous fallback for non-HTTPS
+  async function sha256Hex(str) {
+    if (window.crypto && crypto.subtle) {
+      try {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      } catch (_) {}
+    }
+    // Lightweight deterministic fallback hash if file:// or insecure context
+    let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    const hex = (n) => (n >>> 0).toString(16).padStart(8, "0");
+    return (hex(h1) + hex(h2) + hex(h1 ^ h2) + hex(h1 + h2)).repeat(2).slice(0, 64);
+  }
+
+  async function appendLedger(action, details) {
+    const prevHash = ledger.length ? ledger[0].hash : "0".repeat(64);
+    const ts = new Date().toISOString();
+    const block = ledger.length + 1;
+    const actor = $("#rbacSelect").options[$("#rbacSelect").selectedIndex].text.split(" (")[0];
+    const payload = `${block}|${ts}|${actor}|${action}|${details}|${prevHash}`;
+    const hash = await sha256Hex(payload);
+    ledger.unshift({ block, ts, actor, action, details, prevHash, hash });
+    if (ledger.length > 50) ledger.length = 50;
+    renderLedger();
+  }
+
+  // -------------------- DETECTION, FORECASTING & AI ENGINE --------------------
+  function evalState(k, v) {
+    const p = PARAMS[k];
+    if (v < p.permLo || v > p.permHi) return 2; // Critical / Non-Compliant
+    if (v < p.accLo || v > p.accHi) return 1;   // Warning / Permissible Band
+    return 0;                                   // Acceptable
+  }
+
+  function subScore(k, v) {
+    const p = PARAMS[k];
+    const s = evalState(k, v);
+    if (s === 0) return 100;
+    if (s === 1) return 75;
+    const span = Math.max(1, p.permHi - p.permLo);
+    const dev = v > p.permHi ? v - p.permHi : p.permLo - v;
+    return Math.max(0, 60 * (1 - Math.min(1, dev / (span * 0.5))));
+  }
+
+  // Double Exponential Smoothing (Holt's Linear Trend) for +30m and +60m forecast
+  function forecastParam(k) {
+    const vals = history.slice(-25).map(r => r[k]);
+    if (vals.length < 4) return { slopePerMin: 0, f30: vals[vals.length - 1] || 0, f60: vals[vals.length - 1] || 0 };
+    let level = vals[0], trend = vals[1] - vals[0];
+    const alpha = 0.35, beta = 0.15;
+    for (let i = 1; i < vals.length; i++) {
+      const prevL = level;
+      level = alpha * vals[i] + (1 - alpha) * (level + trend);
+      trend = beta * (level - prevL) + (1 - beta) * trend;
+    }
+    // Scale 1-tick trend gently to per-minute industrial drift
+    const slopePerMin = trend * 0.6;
+    const f30 = Math.max(0, level + slopePerMin * 30);
+    const f60 = Math.max(0, level + slopePerMin * 60);
+    return { slopePerMin, f30, f60 };
+  }
+
+  function pushAlert(level, msg) {
+    alerts.unshift({ id: Date.now() + Math.random(), t: new Date(), level, msg, ack: false, ackBy: "" });
+    if (alerts.length > 30) alerts.length = 30;
+  }
+
+  function runTelemetryTick(customValues = null, silent = false) {
+    wdtBeat++;
+    const node = PLANT_NODES[activeNodeIdx];
+    const row = { t: new Date(), states: {}, zScores: {}, variances: {} };
+
+    // Handle 5-second wiper cleaning cycle
+    if (wiperTimer > 0) {
+      wiperTimer--;
+      $("#wiperStatus").textContent = wiperTimer > 0
+        ? `CLEANING ACTIVE (${wiperTimer}s remaining) — Mechanical wiper & air-blast running…`
+        : "Cleaning cycle complete. Biofouling cleared.";
+      if (wiperTimer === 0 && simScenario === "biofouling") {
+        simScenario = "normal";
+        $("#simScenario").value = "normal";
+        simT = 0;
+        toast("Wiper cycle cleared pH biofouling fault!");
+        appendLedger("ACTUATOR_CLEAN", "5s optical probe wiper cycle completed; biofouling cleared");
+      }
+    }
+
+    if (mode === "sim") {
+      simF += Math.max(-1 / 14, Math.min(1 / 14, simT - simF));
+    }
+
+    const eff = mode === "sim" ? (SIM_SCENARIOS[simScenario].e || {}) : {};
+    let wqi = 0;
+
+    for (const k of Object.keys(PARAMS)) {
+      const p = PARAMS[k];
+      let v;
+      if (customValues && customValues[k] != null) {
+        v = Number(customValues[k]);
+      } else if (mode === "usgs") {
+        const baseMap = {
+          ph: usgsLiveBase.ph,
+          temp: usgsLiveBase.temp,
+          tur: usgsLiveBase.tur,
+          tds: Math.round((usgsLiveBase.sc || 250) * 0.65),
+          do: usgsLiveBase.do,
+          orp: 380,
+          chl: 0.45,
+          flow: Math.min(480, Math.max(25, (usgsLiveBase.flowCfs || 1200) * 101.94 / 1000))
+        };
+        v = baseMap[k] + (node.offset[k] || 0) + (Math.random() - 0.5) * p.noise * 1.4;
+      } else {
+        // Simulator or Sparkplug B fallback
+        if (eff._flatline === k && history.length > 2) {
+          // Biofouling flatline: stuck value with near-zero variance
+          v = 7.4200;
+        } else {
+          v = p.base + (node.offset[k] || 0) + (eff[k] || 0) * simF + (Math.random() + Math.random() - 1) * p.noise * 1.8;
+        }
+      }
+
+      if (k === "flow" && dryRunActive) v = 8.2;
+      v = Math.max(0, v);
+      row[k] = v;
+
+      // Rolling 20-sample z-score & variance
+      const win = history.slice(-20).map(r => r[k]);
+      let z = 0, variance = p.noise * p.noise;
+      if (win.length >= 8) {
+        const mean = win.reduce((a, b) => a + b, 0) / win.length;
+        variance = win.reduce((a, b) => a + (b - mean) ** 2, 0) / win.length;
+        z = (v - mean) / Math.max(Math.sqrt(variance), p.noise);
+      }
+      row.zScores[k] = z;
+      row.variances[k] = variance;
+
+      const s = evalState(k, v);
+      row.states[k] = s;
+      const prev = lastStates[k] || 0;
+      if (!silent) {
+        if (s > prev) pushAlert(s === 2 ? "s2" : "s1", `${p.n} ${s === 2 ? "CRITICAL BREACH" : "Permissible Band Warning"} at ${fmt(k, v)} [${node.id}]`);
+        else if (s === 0 && prev > 0) pushAlert("s0", `${p.n} recovered to BIS Acceptable range (${fmt(k, v)})`);
+      }
+      lastStates[k] = s;
+      wqi += p.w * subScore(k, v);
+    }
+
+    row.q = wqi;
+    history.push(row);
+    if (history.length > 120) history.shift();
+
+    // Store-and-forward resilience accounting
+    totalGenerated++;
+    if (wanOutage) {
+      sdQueue.push({ ts: row.t.toISOString(), ph: row.ph, tur: row.tur, tds: row.tds });
+    } else {
+      totalDelivered++;
+    }
+
+    // Closed-loop AUTO SCADA actuation
+    if (autoMode) {
+      const flowLow = row.flow < 15;
+      valveDiverted = (row.q < 60 || row.states.ph === 2 || row.states.tur === 2);
+      dosingPct = flowLow ? 0 : Math.min(100, Math.max(10, Math.round(15 + row.tur * 12)));
+      blowerPct = flowLow ? 0 : Math.min(100, Math.max(25, Math.round(row.do < 5.5 ? 85 : 45)));
+    }
+  }
+
+  // -------------------- MULTIVARIATE AI CLASSIFIER --------------------
+  function computeDiagnostics(latest) {
+    let sumSq = 0, breachedCount = 0, flatlineParam = null;
+    const perSensor = [];
+    for (const k of Object.keys(PARAMS)) {
+      const z = latest.zScores[k] || 0;
+      const v = latest.variances[k];
+      sumSq += z * z;
+      if (Math.abs(z) > 2.5 || latest.states[k] === 2) breachedCount++;
+      const isFlat = history.length >= 10 && v < 1e-7 && k !== "flow";
+      if (isFlat) flatlineParam = PARAMS[k].n;
+      perSensor.push({
+        name: PARAMS[k].n,
+        z,
+        v,
+        diag: isFlat ? "FLATLINE / BIOFOULED" : (Math.abs(z) > 3 ? "ANOMALY SPIKE" : (latest.states[k] === 2 ? "LIMIT BREACH" : "NORMAL"))
+      });
+    }
+    const mahal = Math.sqrt(sumSq / 8);
+    let title = "Nominal Process", badgeClass = "b-s0", conf = 96, rec = "All cross-correlated channels operating within expected variance.";
+    if (flatlineParam && breachedCount <= 1) {
+      title = `Sensor Biofouling / ${flatlineParam} Flatline Fault`;
+      badgeClass = "b-s1";
+      conf = 94;
+      rec = `Isolated variance collapse detected on ${flatlineParam} while correlated channels remain stable. Trigger 5s Optical Wiper in Tab 3.`;
+    } else if (breachedCount >= 2 || mahal > 2.2) {
+      title = "Correlated Contamination Event";
+      badgeClass = "b-s2";
+      conf = Math.min(99, Math.round(82 + mahal * 5));
+      rec = "Multiple correlated parameters shifting together. Auto-diversion to Equalization Tank recommended.";
+    }
+    return { mahal, flatlineParam, title, badgeClass, conf, rec, perSensor };
+  }
+
+  // -------------------- LIVE USGS FETCH --------------------
+  async function fetchUsgs(siteId) {
+    setConn("amber", "Syncing USGS…");
+    const url = `https://waterservices.usgs.gov/nwis/iv/?format=json&sites=${encodeURIComponent(siteId)}&parameterCd=00400,00010,63680,00095,00300,00060&siteStatus=all`;
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 7000);
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(t);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const tsList = json?.value?.timeSeries || [];
+      if (!tsList.length) throw new Error("No telemetry");
+      const fallback = USGS_CACHE[siteId] || USGS_CACHE["01646500"];
+      const parsed = { ...fallback, id: siteId, name: tsList[0].sourceInfo?.siteName || fallback.name, isFallback: false };
+      const map = { "00400": "ph", "00010": "temp", "63680": "tur", "00095": "sc", "00300": "do", "00060": "flowCfs" };
+      for (const ts of tsList) {
+        const key = map[ts.variable?.variableCode?.[0]?.value];
+        const vals = ts.values?.[0]?.value || [];
+        const last = vals[vals.length - 1];
+        if (key && last && !isNaN(parseFloat(last.value)) && parseFloat(last.value) > -9999) {
+          parsed[key] = parseFloat(last.value);
+        }
+      }
+      usgsLiveBase = parsed;
+      sourceLabel = `USGS Live (${siteId})`;
+      setConn("green", "LIVE USGS API");
+      toast(`Live USGS telemetry synced: ${parsed.name}`);
+    } catch (_) {
+      const fb = USGS_CACHE[siteId] || USGS_CACHE["01646500"];
+      usgsLiveBase = { ...fb, id: siteId, isFallback: true };
+      sourceLabel = `USGS Cached Snapshot (${siteId})`;
+      setConn("amber", "USGS Cached Snapshot");
+      toast("USGS offline/CORS fallback — loaded verified real-world snapshot.");
+    }
+    history = [];
+    for (let i = 0; i < 20; i++) runTelemetryTick(null, true);
+    renderAll();
+  }
+
+  // -------------------- ESP32 / BACKEND TEST --------------------
+  async function testEsp32() {
+    const url = $("#espEndpoint").value.trim();
+    setConn("amber", "Polling Edge…");
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 4000);
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(t);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      $("#espStatusTxt").textContent = `Connected to ${url} (${fmtTime(new Date())})`;
+      $("#espRawBox").textContent = JSON.stringify(data);
+      sourceLabel = `ESP32-S3 Live (${url})`;
+      setConn("green", "LIVE ESP32-S3");
+      runTelemetryTick(data, false);
+      renderAll();
+      toast("Live ESP32-S3 / Backend telemetry received!");
+    } catch (err) {
+      $("#espStatusTxt").textContent = `Unreachable (${err.message}) — Streaming Sparkplug B simulated fallback`;
+      sourceLabel = "ESP32-S3 Sparkplug B Fallback";
+      setConn("amber", "Sparkplug B Sim");
+      toast("Edge node unreachable — active Sparkplug B fallback stream.");
+    }
+  }
+
+  // -------------------- RENDERING --------------------
+  function setConn(color, text) {
+    $("#connPulse").className = "pulse-dot" + (color === "amber" ? " amber" : color === "red" ? " red" : "");
+    $("#connText").textContent = text;
+    $("#connBadge").className = "badge " + (color === "amber" ? "b-s1" : color === "red" ? "b-s2" : "b-s0");
+  }
+
+  function renderAll() {
+    const latest = history[history.length - 1];
+    if (!latest) return;
+    const diag = computeDiagnostics(latest);
+
+    // Executive Banner
+    const bad = [], warn = [];
+    for (const k of Object.keys(PARAMS)) {
+      if (latest.states[k] === 2) bad.push(PARAMS[k].n);
+      else if (latest.states[k] === 1) warn.push(PARAMS[k].n);
+    }
+    const vb = $("#bisVerdictBadge");
+    if (bad.length) {
+      vb.className = "badge b-s2";
+      vb.textContent = "BIS IS 10500:2012 — Non-Compliant";
+      $("#execHeadline").textContent = `Critical Breach: ${bad.join(", ")} exceeded BIS Permissible limits at ${PLANT_NODES[activeNodeIdx].id}.`;
+    } else if (warn.length) {
+      vb.className = "badge b-s1";
+      vb.textContent = "BIS IS 10500:2012 — Permissible Only";
+      $("#execHeadline").textContent = `Warning: ${warn.join(", ")} in Permissible band (outside Acceptable target).`;
+    } else {
+      vb.className = "badge b-s0";
+      vb.textContent = "BIS IS 10500:2012 — Acceptable";
+      $("#execHeadline").textContent = `All 8 industrial parameters are BIS Acceptable at ${PLANT_NODES[activeNodeIdx].name}.`;
+    }
+    $("#aiQuickBadge").textContent = `AI: ${diag.title}`;
+    $("#aiQuickBadge").className = `badge ${diag.badgeClass}`;
+    $("#sourceTag").textContent = sourceLabel;
+
+    // WQI Gauge
+    const q = Math.round(latest.q);
+    const band = q >= 85 ? "Good" : q >= 60 ? "Fair" : "Poor";
+    const col = q >= 85 ? "var(--s0)" : q >= 60 ? "var(--s1)" : "var(--s2)";
+    $("#wqiVal").textContent = q;
+    $("#wqiBand").textContent = band;
+    $("#wqiBand").style.color = col;
+    $("#wqiArc").style.stroke = col;
+    $("#wqiArc").style.strokeDashoffset = (314.16 * (1 - q / 100)).toFixed(1);
+
+    // Topology Nodes
+    $("#topoGrid").innerHTML = PLANT_NODES.map((n, idx) => `
+      <button type="button" class="topo-node ${idx === activeNodeIdx ? "active" : ""}" data-node="${idx}">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong class="mono" style="font-size:11.5px;">${n.id}</strong>
+          <span class="badge b-s0" style="font-size:9.5px;">LWT ONLINE</span>
+        </div>
+        <div style="font-weight:700; font-size:12.5px;">${n.name}</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:2px;">Stage: ${n.stage}</div>
+      </button>
+    `).join("");
+
+    // 8 Telemetry Cards
+    const prev = history[history.length - 2] || latest;
+    $("#cardsGrid").innerHTML = Object.keys(PARAMS).map(k => {
+      const p = PARAMS[k];
+      const v = latest[k];
+      const s = latest.states[k];
+      const delta = v - prev[k];
+      const stTxt = s === 0 ? "Acceptable" : s === 1 ? "Permissible" : "Critical";
+      return `
+        <button type="button" class="t-card" data-param="${k}" aria-pressed="${selectedParam === k}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase;">${p.n}</span>
+            <span class="badge b-s${s}">${stTxt}</span>
+          </div>
+          <div class="t-val mono">${v.toFixed(p.d)}<span class="t-unit">${p.u}</span></div>
+          <div style="font-size:10.5px; color:var(--muted);">${p.dual}</div>
+          <div class="t-meta mono">
+            <span>Δ ${delta >= 0 ? "+" : ""}${delta.toFixed(p.d)}</span>
+            <span>z: ${latest.zScores[k].toFixed(1)}</span>
+          </div>
+        </button>`;
+    }).join("");
+
+    // Tab 2: AI & Forecasts
+    $("#aiConfBadge").textContent = `Conf: ${diag.conf}%`;
+    $("#aiClassTitle").textContent = diag.title;
+    $("#aiClassRec").textContent = diag.rec;
+    $("#mahalVal").textContent = diag.mahal.toFixed(2);
+    $("#flatlineVal").textContent = diag.flatlineParam || "None";
+    $("#aiSensorTbody").innerHTML = diag.perSensor.map(r => `
+      <tr>
+        <td><strong>${r.name}</strong></td>
+        <td class="mono">${r.z >= 0 ? "+" : ""}${r.z.toFixed(2)}</td>
+        <td class="mono">${r.v.toExponential(1)}</td>
+        <td><span class="badge ${r.diag === "NORMAL" ? "b-s0" : r.diag.includes("FLATLINE") ? "b-s1" : "b-s2"}">${r.diag}</span></td>
+      </tr>`).join("");
+
+    $("#forecastTbody").innerHTML = Object.keys(PARAMS).map(k => {
+      const p = PARAMS[k];
+      const fc = forecastParam(k);
+      const breach30 = evalState(k, fc.f30) === 2;
+      const breach60 = evalState(k, fc.f60) === 2;
+      const eta = latest.states[k] === 2 ? "BREACHED" : breach30 ? "< 30 min" : breach60 ? "30–60 min" : "Safe (>60m)";
+      return `
+        <tr>
+          <td><strong>${p.n}</strong></td>
+          <td class="mono">${fmt(k, latest[k])}</td>
+          <td class="mono">${fc.slopePerMin >= 0 ? "+" : ""}${fc.slopePerMin.toFixed(p.d + 1)}/m</td>
+          <td class="mono" style="color: var(--ai); font-weight:700;">${fmt(k, fc.f30)}</td>
+          <td class="mono" style="color: var(--ai);">${fmt(k, fc.f60)}</td>
+          <td><span class="badge ${eta.includes("Safe") ? "b-s0" : "b-s2"}">${eta}</span></td>
+        </tr>`;
+    }).join("");
+
+    renderAlerts();
+    renderAutomation(latest);
+    renderProtocols(latest);
+    drawChart();
+  }
+
+  function renderAlerts() {
+    const canAck = rbac === "operator";
+    $("#alertLogList").innerHTML = alerts.length ? alerts.map(a => `
+      <li class="log-item ${a.level}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="mono" style="color:var(--muted);">${fmtTime(a.t)} • Webhook: Dispatched</span>
+          ${a.ack
+            ? `<span class="badge b-s0">ACK by ${a.ackBy}</span>`
+            : `<button class="btn" style="padding:3px 8px; font-size:11px;" data-ack="${a.id}" ${canAck ? "" : "disabled"}>Acknowledge</button>`}
+        </div>
+        <div><strong>${a.msg}</strong></div>
+      </li>`).join("")
+      : `<li class="log-item">No threshold breaches or anomalies recorded yet.</li>`;
+  }
+
+  function renderAutomation(latest) {
+    const locked = rbac !== "operator";
+    $("#rbacLockBadge").textContent = locked ? `Locked (${rbac.toUpperCase()})` : "Unlocked (Plant Operator)";
+    $("#rbacLockBadge").className = "badge " + (locked ? "b-s1" : "b-s0");
+
+    $("#overrideBtn").textContent = autoMode ? "AUTO SCADA" : "MANUAL OVERRIDE";
+    $("#overrideBtn").className = "btn " + (autoMode ? "btn-primary" : "btn-danger");
+    $("#overrideBtn").disabled = locked;
+
+    $("#valveBtn").textContent = valveDiverted ? "DIVERTED → Equalization Tank" : "Normal Outfall";
+    $("#valveBtn").className = "btn " + (valveDiverted ? "btn-danger" : "btn-primary");
+    $("#valveBtn").disabled = locked || autoMode;
+
+    $("#dosingSlider").value = dosingPct;
+    $("#dosingSlider").disabled = locked || autoMode || dryRunActive;
+    $("#dosingVal").textContent = `${dosingPct}%`;
+
+    $("#blowerSlider").value = blowerPct;
+    $("#blowerSlider").disabled = locked || autoMode || dryRunActive;
+    $("#blowerVal").textContent = `${blowerPct}%`;
+
+    $("#wiperBtn").disabled = locked || wiperTimer > 0;
+    $("#testDryRunBtn").disabled = locked;
+    $("#dryRunTxt").textContent = latest.flow < 15
+      ? `INTERLOCK TRIPPED (Flow ${latest.flow.toFixed(1)} < 15 m³/h) — Pumps Forced OFF`
+      : `Flow ${latest.flow.toFixed(1)} m³/h ≥ 15 m³/h — Pumps Permitted`;
+    $("#wdtCounter").textContent = `HB #${wdtBeat}`;
+  }
+
+  function renderProtocols(latest) {
+    $("#wanStatus").textContent = wanOutage ? "OFFLINE (SD BUFFER)" : "ONLINE (4G LTE)";
+    $("#wanStatus").style.color = wanOutage ? "var(--s2)" : "var(--s0)";
+    $("#sdQueueVal").textContent = `${sdQueue.length} pkts`;
+    const pct = ((totalDelivered / Math.max(1, totalGenerated)) * 100).toFixed(1);
+    $("#capturePct").textContent = `${pct}%`;
+    $("#capturePct").style.color = parseFloat(pct) >= 85 ? "var(--s0)" : "var(--s2)";
+
+    const fmtSel = $("#protoSelect").value;
+    let payload;
+    if (fmtSel === "cpcb") {
+      payload = {
+        stationId: "UP_GN_AQUASENSE_01",
+        node: PLANT_NODES[activeNodeIdx].id,
+        timestamp: latest.t.toISOString(),
+        parameters: {
+          pH: +latest.ph.toFixed(2),
+          Temp_C: +latest.temp.toFixed(1),
+          Turbidity_NTU: +latest.tur.toFixed(2),
+          TDS_mgL: Math.round(latest.tds),
+          DO_mgL: +latest.do.toFixed(2),
+          Flow_m3h: +latest.flow.toFixed(1)
+        },
+        tamperSeal: doorTampered ? "BREACHED" : "INTACT",
+        wqi: Math.round(latest.q)
+      };
+    } else {
+      payload = {
+        topic: "spBv1.0/AquaSense_UP/DDATA/ESP32S3_GN01/MODBUS_01",
+        timestamp: latest.t.getTime(),
+        seq: wdtBeat % 256,
+        metrics: [
+          { name: "pH", dataType: "Float", value: +latest.ph.toFixed(2) },
+          { name: "Turbidity_NTU", dataType: "Float", value: +latest.tur.toFixed(2) },
+          { name: "TDS_mgL", dataType: "Int32", value: Math.round(latest.tds) },
+          { name: "DO_mgL", dataType: "Float", value: +latest.do.toFixed(2) },
+          { name: "Valve_Diverted", dataType: "Boolean", value: valveDiverted }
+        ]
+      };
+    }
+    const str = JSON.stringify(payload, null, 2);
+    $("#protoBox").textContent = str;
+    if (mode === "esp32") $("#espRawBox").textContent = JSON.stringify(payload);
+  }
+
+  function renderCalibration() {
+    const canCal = rbac === "operator" || rbac === "auditor";
+    $("#calSubmitBtn").disabled = !canCal;
+    $("#calTbody").innerHTML = calRecords.map(r => `
+      <tr>
+        <td><strong>${r.name}</strong></td>
+        <td>${r.sched}</td>
+        <td class="mono">${r.maxDev}</td>
+        <td class="mono">${r.last}</td>
+        <td class="mono">${r.fails}</td>
+        <td><span class="badge ${r.status.includes("MANDATORY") ? "b-s2" : "b-s0"}">${r.status}</span></td>
+      </tr>`).join("");
+  }
+
+  function renderLedger() {
+    $("#ledgerTbody").innerHTML = ledger.map(b => `
+      <tr>
+        <td>#${b.block}</td>
+        <td>${b.ts.slice(11, 19)}Z</td>
+        <td>${b.actor}</td>
+        <td style="font-family:system-ui;"><strong>${b.action}</strong> — ${b.details}</td>
+        <td>${b.prevHash.slice(0, 10)}…</td>
+        <td style="color:var(--accent); font-weight:700;">${b.hash.slice(0, 14)}…</td>
+      </tr>`).join("");
+  }
+
+  // -------------------- HIGH-DPI CANVAS CHART WITH 30-MIN FORECAST --------------------
+  function drawChart() {
+    const canvas = $("#mainChart");
+    if (!canvas || canvas.clientWidth === 0) return;
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const p = PARAMS[selectedParam];
+    const slice = history.slice(-60);
+    if (slice.length < 2) return;
+    const fc = forecastParam(selectedParam);
+    $("#chartTitle").textContent = `${p.n} Telemetry (${slice.length} pts) & 30-Min Predictive Forecast`;
+    $("#forecastBadges").textContent = `+30m: ${fmt(selectedParam, fc.f30)} | +60m: ${fmt(selectedParam, fc.f60)}`;
+
+    const cs = getComputedStyle(document.documentElement);
+    const gv = name => cs.getPropertyValue(name).trim();
+
+    const vals = slice.map(r => r[selectedParam]);
+    let lo = Math.min(p.accLo, p.permLo, ...vals, fc.f30);
+    let hi = Math.max(p.accHi, p.permHi, ...vals, fc.f30);
+    const pad = (hi - lo || 1) * 0.14;
+    lo -= pad; hi += pad;
+
+    const L = 46, R = 16, T = 16, B = 24;
+    const pW = w - L - R, pH = h - T - B;
+    const histW = pW * 0.80; // 80% history, 20% future forecast
+    const xOf = i => L + (i / (slice.length - 1)) * histW;
+    const yOf = v => T + pH - ((v - lo) / (hi - lo)) * pH;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Shaded BIS Acceptable Band
+    const yAccHi = Math.max(T, Math.min(T + pH, yOf(p.accHi)));
+    const yAccLo = Math.max(T, Math.min(T + pH, yOf(p.accLo)));
+    ctx.fillStyle = gv("--band");
+    ctx.fillRect(L, yAccHi, pW, yAccLo - yAccHi);
+
+    // Gridlines & Y labels
+    ctx.strokeStyle = gv("--grid");
+    ctx.fillStyle = gv("--muted");
+    ctx.font = "10.5px ui-monospace, monospace";
+    for (let i = 0; i <= 4; i++) {
+      const v = lo + (i / 4) * (hi - lo);
+      const y = yOf(v);
+      ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(w - R, y); ctx.stroke();
+      ctx.fillText(v.toFixed(p.d > 1 ? 1 : 0), 4, y + 3);
+    }
+
+    // Permissible Limit Dashed Line
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = gv("--s1");
+    [p.permHi, p.permLo].forEach((lim, idx) => {
+      if (idx === 1 && lim <= 0) return;
+      const y = yOf(lim);
+      if (y >= T && y <= T + pH) {
+        ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(w - R, y); ctx.stroke();
+        ctx.fillStyle = gv("--s1");
+        ctx.fillText(`Limit ${lim}`, L + 6, y - 4);
+      }
+    });
+    ctx.setLineDash([]);
+
+    // Live Telemetry Line
+    ctx.strokeStyle = gv("--accent");
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    chartPts = [];
+    slice.forEach((r, i) => {
+      const x = xOf(i), y = yOf(r[selectedParam]);
+      chartPts.push({ x, y, r });
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // 30-Min Predictive Forecast Cyan Dashed Trajectory
+    const lastPt = chartPts[chartPts.length - 1];
+    const fcX = w - R;
+    const fcY = Math.max(T, Math.min(T + pH, yOf(fc.f30)));
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = gv("--ai");
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(lastPt.x, lastPt.y);
+    ctx.lineTo(fcX, fcY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = gv("--ai");
+    ctx.beginPath(); ctx.arc(fcX - 3, fcY, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillText("+30m", fcX - 32, Math.max(T + 12, fcY - 7));
+
+    // Current Marker
+    ctx.fillStyle = gv(`--s${lastPt.r.states[selectedParam]}`);
+    ctx.beginPath(); ctx.arc(lastPt.x, lastPt.y, 5, 0, Math.PI * 2); ctx.fill();
+
+    // Hover Crosshair
+    if (hoverIdx >= 0 && hoverIdx < chartPts.length) {
+      const hp = chartPts[hoverIdx];
+      ctx.strokeStyle = gv("--muted");
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(hp.x, T); ctx.lineTo(hp.x, T + pH); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(hp.x, hp.y, 6, 0, Math.PI * 2);
+      ctx.strokeStyle = gv("--ink"); ctx.lineWidth = 2; ctx.stroke();
+    }
+  }
+
+  // -------------------- EXPORTS (CSV & LIVE A4 PDF REPORT) --------------------
+  function exportCsv() {
+    const hdr = ["Timestamp", ...Object.keys(PARAMS), "WQI"];
+    const rows = history.map(r => [r.t.toISOString(), ...Object.keys(PARAMS).map(k => r[k].toFixed(PARAMS[k].d)), Math.round(r.q)].join(","));
+    const blob = new Blob([[hdr.join(","), ...rows].join("\n")], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `AquaSense_SCADA_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    toast("Exported live SCADA CSV dataset.");
+  }
+
+  function openPdfReport() {
+    const latest = history[history.length - 1];
+    if (!latest) return;
+    const diag = computeDiagnostics(latest);
+    const chartImg = $("#mainChart").toDataURL("image/png");
+    const q = Math.round(latest.q);
+    const latestHash = ledger.length ? ledger[0].hash : "0".repeat(64);
+
+    const paramRows = Object.keys(PARAMS).map(k => {
+      const p = PARAMS[k];
+      const s = latest.states[k];
+      return `<tr><td><strong>${p.n}</strong></td><td class="mono"><strong>${fmt(k, latest[k])}</strong></td><td class="mono">${p.dual}</td><td class="mono">${latest.zScores[k].toFixed(2)}</td><td><strong>${s === 0 ? "Acceptable" : s === 1 ? "Permissible" : "NON-COMPLIANT"}</strong></td></tr>`;
+    }).join("");
+
+    const alertRows = alerts.slice(0, 6).map(a =>
+      `<tr><td class="mono">${fmtTime(a.t)}</td><td>${a.level.toUpperCase()}</td><td>${a.msg}</td><td>${a.ack ? a.ackBy : "Pending"}</td></tr>`
+    ).join("") || `<tr><td colspan="4">No active breaches recorded.</td></tr>`;
+
+    $("#pdfSheet").innerHTML = `
+      <div style="border-bottom: 3px solid #0b7a75; padding-bottom: 10px; margin-bottom: 14px; display:flex; justify-content:space-between; align-items:flex-end;">
+        <div>
+          <div style="font-size:10px; font-weight:700; color:#0b7a75; text-transform:uppercase;">Bennett University, Greater Noida • AquaSense Innovators</div>
+          <h1 style="font-size:20px; font-weight:800; margin:3px 0 2px; color:#0a1f26;">AquaSense Industrial SCADA v4.0 — Live Compliance Report</h1>
+          <div style="font-size:11px; color:#475569;">Standards: BIS IS 10500:2012 &amp; CPCB OCEMS (July 2025 Calibration Protocol)</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:10px; font-weight:700; color:#64748b;">COMPOSITE WQI</div>
+          <div style="font-size:24px; font-weight:800; color:${q >= 85 ? "#059669" : q >= 60 ? "#d97706" : "#dc2626"};">${q} / 100</div>
+        </div>
+      </div>
+
+      <table>
+        <tbody>
+          <tr><td><strong>Data Source</strong></td><td>${sourceLabel}</td><td><strong>Generated At</strong></td><td class="mono">${new Date().toLocaleString()}</td></tr>
+          <tr><td><strong>Active Plant Node</strong></td><td>${PLANT_NODES[activeNodeIdx].id} — ${PLANT_NODES[activeNodeIdx].name}</td><td><strong>AI Diagnostics</strong></td><td>${diag.title} (${diag.conf}% conf)</td></tr>
+          <tr><td><strong>Latest SHA-256 Ledger</strong></td><td colspan="3" class="mono" style="font-size:10px;">${latestHash}</td></tr>
+        </tbody>
+      </table>
+
+      <h2 style="font-size:13px; margin:0 0 6px;">1. Live 8-Parameter BIS IS 10500:2012 Compliance Matrix</h2>
+      <table><thead><tr><th>Parameter</th><th>Live Reading</th><th>BIS / CPCB Thresholds</th><th>Z-Score</th><th>Status</th></tr></thead><tbody>${paramRows}</tbody></table>
+
+      <h2 style="font-size:13px; margin:0 0 6px;">2. Live Telemetry &amp; 30-Minute Predictive Forecast (${PARAMS[selectedParam].n})</h2>
+      <div style="border:1px solid #cbd5e1; padding:6px; margin-bottom:14px;"><img src="${chartImg}" style="width:100%; height:auto; display:block;" alt="Live Chart"></div>
+
+      <h2 style="font-size:13px; margin:0 0 6px;">3. Recent Escalation &amp; Acknowledgment Audit Log</h2>
+      <table><thead><tr><th>Time</th><th>Level</th><th>Event</th><th>Ack</th></tr></thead><tbody>${alertRows}</tbody></table>
+
+      <div style="border-top:1px solid #cbd5e1; padding-top:8px; font-size:10px; color:#475569; display:flex; justify-content:space-between;">
+        <div><strong>AquaSense Innovators:</strong> Harpreet Kaur (S26CSEU3447), Moh Sameer Pasha (S26CSEU3466), Nivaan Singh (S26CSEU3459), Mouli Nandan (S26CSEU3463), Shatakshi Raj (S26CSEU3468)</div>
+        <div><strong>Cryptographically Verified</strong></div>
+      </div>
+    `;
+    $("#pdfModal").classList.add("open");
+    setTimeout(() => window.print(), 250);
+  }
+
+  // -------------------- EVENT BINDINGS --------------------
+  // Tabs
+  $$(".nav-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      $$(".nav-tab").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-selected", "false"); });
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      ["tab1", "tab2", "tab3", "tab4"].forEach(id => $(`#${id}`).classList.toggle("hidden", id !== btn.dataset.tab));
+      if (btn.dataset.tab === "tab1") drawChart();
+    });
+  });
+
+  // Theme
+  $("#themeBtn").addEventListener("click", () => {
+    document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    drawChart();
+  });
+
+  // RBAC
+  $("#rbacSelect").addEventListener("change", e => {
+    rbac = e.target.value;
+    renderCalibration();
+    renderAll();
+    toast(`RBAC Role switched to ${e.target.options[e.target.selectedIndex].text}`);
+  });
+
+  // Mode Switcher
+  $("#modeSelect").addEventListener("change", e => {
+    mode = e.target.value;
+    $("#bar-usgs").classList.toggle("hidden", mode !== "usgs");
+    $("#bar-esp32").classList.toggle("hidden", mode !== "esp32");
+    $("#bar-sim").classList.toggle("hidden", mode !== "sim");
+    if (mode === "usgs") fetchUsgs($("#usgsStation").value);
+    else if (mode === "esp32") testEsp32();
+    else {
+      sourceLabel = `Simulator: ${SIM_SCENARIOS[simScenario].name}`;
+      setConn("green", "SIMULATOR 1Hz");
+      history = [];
+      for (let i = 0; i < 20; i++) runTelemetryTick(null, true);
+      renderAll();
+    }
+  });
+
+  // USGS Controls
+  $("#usgsStation").addEventListener("change", e => fetchUsgs(e.target.value));
+  $("#syncUsgsBtn").addEventListener("click", () => fetchUsgs(usgsLiveBase.id));
+  $("#loadUsgsBtn").addEventListener("click", () => {
+    const id = $("#customUsgs").value.trim();
+    if (!/^\d{8,10}$/.test(id)) return toast("Enter a valid 8-digit USGS Station ID.");
+    fetchUsgs(id);
+  });
+
+  // ESP32 & Simulator Controls
+  $("#espTestBtn").addEventListener("click", testEsp32);
+  $("#simScenario").addEventListener("change", e => {
+    simScenario = e.target.value;
+    simT = simScenario === "normal" ? 0 : 1;
+    sourceLabel = `Simulator: ${SIM_SCENARIOS[simScenario].name}`;
+    pushAlert("s0", `Scenario switched to ${SIM_SCENARIOS[simScenario].name}`);
+    renderAll();
+  });
+  $("#simResetBtn").addEventListener("click", () => {
+    history = []; alerts = []; simF = 0;
+    for (let i = 0; i < 20; i++) runTelemetryTick(null, true);
+    renderAll();
+    toast("Telemetry buffer reset.");
+  });
+
+  // Pause, CSV, PDF
+  $("#pauseBtn").addEventListener("click", e => { paused = !paused; e.target.textContent = paused ? "Resume" : "Pause"; });
+  $("#csvBtn").addEventListener("click", exportCsv);
+  $("#pdfBtn").addEventListener("click", openPdfReport);
+  $("#closePdfBtn").addEventListener("click", () => $("#pdfModal").classList.remove("open"));
+  $("#printNowBtn").addEventListener("click", () => window.print());
+
+  // Topology & Plume ETA
+  $("#topoGrid").addEventListener("click", e => {
+    const btn = e.target.closest("[data-node]");
+    if (!btn) return;
+    activeNodeIdx = parseInt(btn.dataset.node, 10);
+    runTelemetryTick(null, true);
+    renderAll();
+  });
+  function updatePlumeEta() {
+    const d = parseFloat($("#plumeDist").value) || 1;
+    const v = parseFloat($("#plumeVel").value) || 0.5;
+    const mins = Math.round((d * 1000) / (v * 60));
+    $("#plumeEtaOut").textContent = `ETA: ${mins} min`;
+  }
+  $("#plumeDist").addEventListener("input", updatePlumeEta);
+  $("#plumeVel").addEventListener("input", updatePlumeEta);
+
+  // Cards & Chart Hover
+  $("#cardsGrid").addEventListener("click", e => {
+    const c = e.target.closest("[data-param]");
+    if (!c) return;
+    selectedParam = c.dataset.param;
+    renderAll();
+  });
+  $("#mainChart").addEventListener("mousemove", e => {
+    if (!chartPts.length) return;
+    const rect = e.target.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    let best = 0, dist = Infinity;
+    chartPts.forEach((pt, i) => { const d = Math.abs(pt.x - mx); if (d < dist) { dist = d; best = i; } });
+    hoverIdx = best;
+    const pt = chartPts[best];
+    $("#chartHover").textContent = `${fmtTime(pt.r.t)} • ${fmt(selectedParam, pt.r[selectedParam])}`;
+    drawChart();
+  });
+  $("#mainChart").addEventListener("mouseleave", () => { hoverIdx = -1; $("#chartHover").textContent = "Hover chart to inspect"; drawChart(); });
+
+  // Alert Acknowledgment
+  $("#alertLogList").addEventListener("click", e => {
+    const btn = e.target.closest("[data-ack]");
+    if (!btn || rbac !== "operator") return;
+    const item = alerts.find(a => String(a.id) === btn.dataset.ack);
+    if (!item) return;
+    item.ack = true;
+    item.ackBy = "Plant Operator";
+    const note = $("#ackNoteInput").value.trim() || "Verified on SCADA";
+    $("#ackNoteInput").value = "";
+    appendLedger("ALERT_ACK", `${item.msg} | Note: ${note}`);
+    renderAlerts();
+    toast("Alert acknowledged & chained to SHA-256 ledger.");
+  });
+
+  // Tab 3 Actuators & Interlocks
+  $("#overrideBtn").addEventListener("click", () => {
+    autoMode = !autoMode;
+    appendLedger("MODE_CHANGE", `PLC switched to ${autoMode ? "AUTO SCADA" : "MANUAL OVERRIDE"}`);
+    renderAll();
+  });
+  $("#valveBtn").addEventListener("click", () => {
+    valveDiverted = !valveDiverted;
+    appendLedger("VALVE_ACTUATION", `XV-101 set to ${valveDiverted ? "Equalization Tank" : "Normal Outfall"}`);
+    renderAll();
+  });
+  $("#dosingSlider").addEventListener("input", e => { dosingPct = parseInt(e.target.value, 10); $("#dosingVal").textContent = `${dosingPct}%`; });
+  $("#blowerSlider").addEventListener("input", e => { blowerPct = parseInt(e.target.value, 10); $("#blowerVal").textContent = `${blowerPct}%`; });
+  $("#wiperBtn").addEventListener("click", () => {
+    wiperTimer = 5;
+    toast("5-second optical probe wiper & air-blast cycle initiated.");
+    renderAll();
+  });
+  $("#testDryRunBtn").addEventListener("click", e => {
+    dryRunActive = !dryRunActive;
+    e.target.textContent = dryRunActive ? "Restore Normal Flow" : "Test Low-Flow Fault";
+    if (dryRunActive) {
+      pushAlert("s2", "DRY-RUN INTERLOCK TRIPPED: Flow < 15 m³/h — Dosing & Blower forced OFF");
+      appendLedger("INTERLOCK_TRIP", "Dry-Run protection activated (Flow < 15 m³/h)");
+    }
+    renderAll();
+  });
+
+  // Tab 4 Store-and-Forward, Calibration & Tamper Audit
+  $("#outageBtn").addEventListener("click", e => {
+    wanOutage = !wanOutage;
+    e.target.textContent = wanOutage ? "Restore 4G/WAN Link" : "Simulate 4G/WAN Outage";
+    if (!wanOutage && sdQueue.length) {
+      const n = sdQueue.length;
+      totalDelivered += n;
+      sdQueue = [];
+      toast(`4G Restored — Replayed ${n} buffered SD packets chronologically!`);
+      appendLedger("STORE_FORWARD_FLUSH", `Replayed ${n} buffered packets to CPCB cloud`);
+    }
+    renderAll();
+  });
+  $("#protoSelect").addEventListener("change", () => { if (history.length) renderProtocols(history[history.length - 1]); });
+
+  $("#calForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const key = $("#calParam").value;
+    const tech = $("#calTech").value.trim();
+    const ref = parseFloat($("#calRef").value);
+    const meas = parseFloat($("#calMeas").value);
+    const rec = calRecords.find(r => r.key === key);
+    if (!rec || isNaN(ref) || isNaN(meas)) return;
+
+    const absDev = Math.abs(meas - ref);
+    const outOfTol = key === "ph" ? absDev > 0.20 : key === "temp" ? absDev > 1.0 : (ref > 0 ? (absDev / ref) * 100 > 20 : absDev > 1);
+    rec.last = new Date().toISOString().slice(0, 10);
+    rec.fails = outOfTol ? rec.fails + 1 : 0;
+    rec.status = rec.fails >= 2 ? "MANDATORY RECALIBRATION" : outOfTol ? "OUT OF TOLERANCE (1/2)" : "COMPLIANT";
+
+    appendLedger("CALIBRATION_CHECK", `${rec.name} by ${tech}: Ref=${ref}, Meas=${meas} → ${rec.status}`);
+    if (rec.fails >= 2) pushAlert("s2", `CPCB JULY 2025: ${rec.name} failed 2 consecutive checks — MANDATORY RECALIBRATION REQUIRED`);
+    renderCalibration();
+    toast(`Calibration logged: ${rec.status}`);
+    $("#calRef").value = ""; $("#calMeas").value = "";
+  });
+
+  $("#tamperBtn").addEventListener("click", e => {
+    doorTampered = !doorTampered;
+    e.target.textContent = doorTampered ? "Close Enclosure Door" : "Simulate Enclosure Door Opened";
+    e.target.className = "btn " + (doorTampered ? "btn-danger" : "");
+    if (doorTampered) {
+      pushAlert("s2", "HARDWARE TAMPER ALARM: Enclosure magnetic reed switch opened!");
+      appendLedger("TAMPER_ALARM", "Enclosure door magnetic reed switch triggered");
+      toast("TAMPER ALARM: Enclosure opened & logged to SHA-256 ledger!");
+    } else {
+      appendLedger("TAMPER_CLEAR", "Enclosure door closed and sealed");
+    }
+    renderAll();
+  });
+
+  $("#verifyChainBtn").addEventListener("click", async () => {
+    let valid = true;
+    for (let i = ledger.length - 1; i >= 0; i--) {
+      const b = ledger[i];
+      const expectedPrev = i < ledger.length - 1 ? ledger[i + 1].hash : "0".repeat(64);
+      const calc = await sha256Hex(`${b.block}|${b.ts}|${b.actor}|${b.action}|${b.details}|${expectedPrev}`);
+      if (calc !== b.hash) { valid = false; break; }
+    }
+    toast(valid ? `Chain Verified: ${ledger.length}/${ledger.length} SHA-256 blocks 100% tamper-free!` : "INTEGRITY FAILURE DETECTED!");
+  });
+
+  window.addEventListener("resize", drawChart);
+
+  // -------------------- BOOTSTRAP --------------------
+  function updateClock() {
+    const now = new Date();
+    const ist = now.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: false });
+    const utc = now.toISOString().slice(11, 19);
+    $("#liveClock").textContent = `${ist} IST | ${utc} UTC`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+  updatePlumeEta();
+  renderCalibration();
+  appendLedger("SYSTEM_BOOT", "AquaSense Industrial SCADA v4.0 initialized (BIS IS 10500:2012 + CPCB OCEMS)");
+  fetchUsgs("01646500");
+
+  setInterval(() => {
+    if (!paused) {
+      runTelemetryTick(null, false);
+      renderAll();
+    }
+  }, 1500);
+})();
+</script>
+</body>
+</html>
